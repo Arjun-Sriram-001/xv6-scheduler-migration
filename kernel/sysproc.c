@@ -8,12 +8,24 @@
 #include "vm.h"
 
 uint64
+sys_getcpuid(void)
+{
+  return cpuid();
+}
+
+uint64
 sys_exit(void)
 {
   int n;
   argint(0, &n);
   kexit(n);
   return 0;  // not reached
+}
+
+uint64
+sys_getticks(void)
+{
+  return ticks;
 }
 
 uint64
@@ -106,4 +118,13 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+uint64
+sys_setpriority(void)
+{
+  int n;
+  argint(0, &n);
+  if(n < 0 || n > 10) return -1;
+  myproc()->priority = n;
+  return 0;
 }
